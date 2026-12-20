@@ -1,6 +1,6 @@
 # k-event-epoll
 
-K1083 · 事件队列后端 · **v0.1.0** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
+K1083 · 事件队列后端 · **v0.1.1** · K `>=0.8.5` · [MIT](LICENSE) · [生态目录](https://github.com/kense-labs/kense/tree/main/ecosystem)
 
 epoll 事件队列后端模型，校验句柄注册表与代次令牌，撤销旧句柄后绝不把过期事件送达新注册者。
 
@@ -11,7 +11,7 @@ epoll 事件队列后端模型，校验句柄注册表与代次令牌，撤销�
 在消费项目运行以下命令安装并锁定兼容版本，随后在源码中 `import event_epoll;`：
 
 ```sh
-k add kense-labs/k-event-epoll --version "^0.1.0"
+k add kense-labs/k-event-epoll --version "^0.1.1"
 k lock
 k audit
 ```
