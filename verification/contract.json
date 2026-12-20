@@ -1,0 +1,8 @@
+{
+  "scope": "epoll 事件队列后端模型，校验句柄注册表与代次令牌，撤销旧句柄后绝不把过期事件送达新注册者。",
+  "domain": "fd 注册状态、代次匹配与关注事件掩码共 48 组事件轮询校验。",
+  "mutant": [
+    "    if ep.active[fd] == 0 || ep.gens[fd] != event_gen {",
+    "    if ep.active[fd] == 0 {"
+  ]
+}
