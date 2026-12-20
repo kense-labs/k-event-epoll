@@ -1,4 +1,4 @@
-namespace core;
+namespace event_epoll_core;
 
 import std;
 

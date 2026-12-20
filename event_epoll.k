@@ -1,7 +1,7 @@
 namespace event_epoll;
 
 import std;
-import .internal.core;
+import .internal.event_epoll_core;
 
 struct Epoll {
     cap:       i64    = 4,
@@ -26,7 +26,7 @@ fn epoll_diagnostic(rc: i64) -> const u8[:] {
 }
 
 fn register_fd(ep: Epoll&, fd: i64, mask: i64) -> i64 {
-    if !core::fd_valid(fd, ep.cap) || mask <= 0 { return -1; }
+    if !event_epoll_core::fd_valid(fd, ep.cap) || mask <= 0 { return -1; }
     ep.active[fd] = 1;
     ep.masks[fd] = mask;
     ep.gens[fd] += 1;
@@ -34,14 +34,14 @@ fn register_fd(ep: Epoll&, fd: i64, mask: i64) -> i64 {
 }
 
 fn revoke_fd(ep: Epoll&, fd: i64) {
-    if core::fd_valid(fd, ep.cap) {
+    if event_epoll_core::fd_valid(fd, ep.cap) {
         ep.active[fd] = 0;
         ep.gens[fd] += 1;
     }
 }
 
 fn poll_events(ep: Epoll&, fd: i64, event_gen: i64, revents: i64) -> PollEvent {
-    if !core::fd_valid(fd, ep.cap) || revents <= 0 {
+    if !event_epoll_core::fd_valid(fd, ep.cap) || revents <= 0 {
         return PollEvent { ok: false, rc: 1, .. };
     }
     if ep.active[fd] == 0 || ep.gens[fd] != event_gen {
