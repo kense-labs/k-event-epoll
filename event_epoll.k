@@ -18,36 +18,38 @@ struct PollEvent {
     ready_mask: i64  = 0,
 }
 
-fn epoll_diagnostic(rc: i64) -> const u8[:] {
+inline fn epoll_diagnostic(rc: i64) -> const u8[:] {
     if rc == 0 { return "ok"; }
     if rc == 1 { return "invalid descriptor or event mask"; }
     if rc == 2 { return "stale generation or unregistered descriptor"; }
     return "no interest bits matched";
 }
 
-fn register_fd(ep: Epoll&, fd: i64, mask: i64) -> i64 {
+inline fn register_fd(ep: Epoll&, fd: i64, mask: i64) -> i64 {
     if !event_epoll_core::fd_valid(fd, ep.cap) || mask <= 0 { return -1; }
-    ep.active[fd] = 1;
-    ep.masks[fd] = mask;
-    ep.gens[fd] += 1;
-    return ep.gens[fd];
+    let idx = fd & 7;
+    ep.active[idx] = 1;
+    ep.masks[idx] = mask;
+    ep.gens[idx] += 1;
+    return ep.gens[idx];
 }
 
-fn revoke_fd(ep: Epoll&, fd: i64) {
+inline fn revoke_fd(ep: Epoll&, fd: i64) {
     if event_epoll_core::fd_valid(fd, ep.cap) {
-        ep.active[fd] = 0;
-        ep.gens[fd] += 1;
+        let idx = fd & 7;
+        ep.active[idx] = 0;
+        ep.gens[idx] += 1;
     }
 }
 
-fn poll_events(ep: Epoll&, fd: i64, event_gen: i64, revents: i64) -> PollEvent {
+inline fn poll_events(ep: Epoll&, fd: i64, event_gen: i64, revents: i64) -> PollEvent {
     if !event_epoll_core::fd_valid(fd, ep.cap) || revents <= 0 {
         return PollEvent { ok: false, rc: 1, .. };
     }
     if ep.active[fd] == 0 || ep.gens[fd] != event_gen {
         return PollEvent { ok: false, rc: 2, .. };
     }
-    let matched = ep.masks[fd] & revents;
+    let matched = ep.masks[(fd) & 7] & revents;
     if matched == 0 {
         return PollEvent { ok: false, rc: 3, .. };
     }
